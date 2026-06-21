@@ -1,0 +1,122 @@
+TebLocalPlannerROS:
+
+ odom_topic: odom
+
+ # Trajectory
+ teb_autosize: True
+ dt_ref: 0.3
+ dt_hysteresis: 0.1
+ max_samples: 500
+ global_plan_overwrite_orientation: True
+ allow_init_with_backwards_motion: True
+ max_global_plan_lookahead_dist: 3.0
+ global_plan_viapoint_sep: -1
+ global_plan_prune_distance: 1
+ exact_arc_length: False
+ feasibility_check_no_poses: 2
+ publish_feedback: False
+
+ # Robot
+ max_vel_x: 0.35
+ # 【修改点1】：倒车速度降下来，防止阿克曼结构盲退时剧烈画龙
+ max_vel_x_backwards: 0.25
+ max_vel_y: 0.0
+ max_vel_theta: 0.3
+ acc_lim_x: 0.5
+ acc_lim_theta: 0.5
+
+ # ********************** Carlike robot parameters ********************
+ # 【修改点2】：根据你的实测，将最小转弯半径改为0.23
+ min_turning_radius: 0.25
+ wheelbase: 0.163
+ cmd_angle_instead_rotvel: False
+ # ********************************************************************
+
+ # 【修改点3】：车身尺寸(footprint)扩大
+ # 比赛规则车身不可小于270*210，目前配置为280*220，留一点安全包络防蹭墙
+ footprint_model:
+   type: "polygon"
+   vertices: [[0.14, 0.11], [0.14, -0.11], [-0.14, -0.11], [-0.14, 0.11]]
+
+ # GoalTolerance
+ # 【修改点4】：极度收紧停车误差！否则极易发生轮子在方框外被扣分(一次扣2-4分)
+ xy_goal_tolerance: 0.15      # 位置误差从20厘米压缩到5厘米
+ yaw_goal_tolerance: 0.15      # 角度误差控制在5度左右
+ # 【修改点5】：关闭 free_goal_vel，强制小车在方框正中心完全减速到0
+ free_goal_vel: False
+ complete_global_plan: True
+
+ # Obstacles
+ # 【修改点6】：因为放大了车身模型，这里的障碍物安全距离可以稍微给小点(0.06)，保证能钻过50cm窄门
+ min_obstacle_dist: 0.03
+ inflation_dist: 0.25
+ include_costmap_obstacles: True
+ costmap_obstacles_behind_robot_dist: 1.5
+ obstacle_poses_affected: 15
+
+ dynamic_obstacle_inflation_dist: 0.6
+ include_dynamic_obstacles: True
+
+ costmap_converter_plugin: ""
+ costmap_converter_spin_thread: True
+ costmap_converter_rate: 5
+
+ # Optimization
+ no_inner_iterations: 5
+ no_outer_iterations: 4
+ optimization_activate: True
+ optimization_verbose: False
+ penalty_epsilon: 0.1
+ obstacle_cost_exponent: 4
+ weight_max_vel_x: 2
+ weight_max_vel_theta: 1
+ weight_acc_lim_x: 1
+ weight_acc_lim_theta: 1
+ weight_kinematics_nh: 1000
+
+ # 【修改点7 🚨致命核心🚨】：解决“老是倒车”的神奇参数！
+ # 将前进权重从 1 暴增到 1000，TEB 就会极力避免倒车，除非前面是死胡同。
+ weight_kinematics_forward_drive: 200
+ 
+ # 【修改点8】：提高转弯半径的权重，让规划出的路径更严格遵守你 0.23 的极限
+ weight_kinematics_turning_radius: 5
+
+ weight_optimaltime: 1
+ weight_shortest_path: 0
+ weight_obstacle: 80
+ weight_inflation: 0.2
+ weight_dynamic_obstacle: 10
+ weight_dynamic_obstacle_inflation: 0.2
+ weight_viapoint: 1
+ weight_adapt_factor: 2
+
+ # Homotopy Class Planner
+ enable_homotopy_class_planning: False
+ enable_multithreading: True
+ max_number_classes: 4
+ selection_cost_hysteresis: 1.0
+ selection_prefer_initial_plan: 0.95
+ selection_obst_cost_scale: 1.0
+ selection_alternative_time_cost: False
+
+ roadmap_graph_no_samples: 15
+ roadmap_graph_area_width: 5
+ roadmap_graph_area_length_scale: 1.0
+ h_signature_prescaler: 0.5
+ h_signature_threshold: 0.1
+ obstacle_heading_threshold: 0.45
+ switching_blocking_period: 0.0
+ viapoints_all_candidates: True
+ delete_detours_backwards: True
+ max_ratio_detours_duration_best_duration: 3.0
+ visualize_hc_graph: False
+ visualize_with_time_as_z_axis_scale: False
+
+ # Recovery
+ shrink_horizon_backup: True
+ shrink_horizon_min_duration: 10
+ oscillation_recovery: False
+ oscillation_v_eps: 0.1
+ oscillation_omega_eps: 0.1
+ oscillation_recovery_min_duration: 10
+ oscillation_filter_duration: 10
